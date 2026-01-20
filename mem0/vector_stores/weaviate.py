@@ -30,12 +30,14 @@ class OutputData(BaseModel):
 
 class Weaviate(VectorStoreBase):
     def __init__(
-        self,
-        collection_name: str,
-        embedding_model_dims: int,
-        cluster_url: str = None,
-        auth_client_secret: str = None,
-        additional_headers: dict = None,
+            self,
+            collection_name: str,
+            embedding_model_dims: int,
+            grpc_url: str = None,
+            cloud_connection: bool = False,
+            cluster_url: str = None,
+            auth_client_secret: str = None,
+            additional_headers: dict = None,
     ):
         """
         Initialize the Weaviate vector store.
@@ -43,29 +45,37 @@ class Weaviate(VectorStoreBase):
         Args:
             collection_name (str): Name of the collection/class in Weaviate.
             embedding_model_dims (int): Dimensions of the embedding model.
-            client (WeaviateClient, optional): Existing Weaviate client instance. Defaults to None.
+            grpc_url (str, optional): URL of the grpc server. Defaults to None.
+            cloud_connection (bool): Toggle for Weaviate Cloud connection.
             cluster_url (str, optional): URL for Weaviate server. Defaults to None.
-            auth_config (dict, optional): Authentication configuration for Weaviate. Defaults to None.
+            auth_client_secret (str, optional): Client authentication secret. Defaults to None.
             additional_headers (dict, optional): Additional headers for requests. Defaults to None.
         """
         if "localhost" in cluster_url:
             self.client = weaviate.connect_to_local(headers=additional_headers)
-        elif auth_client_secret:
+        elif cloud_connection:
             self.client = weaviate.connect_to_weaviate_cloud(
                 cluster_url=cluster_url,
                 auth_credentials=Auth.api_key(auth_client_secret),
                 headers=additional_headers,
             )
         else:
-            parsed = urlparse(cluster_url)  # e.g., http://mem0_store:8080
-            http_host = parsed.hostname or "localhost"
-            http_port = parsed.port or (443 if parsed.scheme == "https" else 8080)
-            http_secure = parsed.scheme == "https"
+            # Parse HTTP URL
+            parsed_http = urlparse(cluster_url)  # e.g., http://mem0_store:8080
+            http_host = parsed_http.hostname or "localhost"
+            http_port = parsed_http.port or (443 if parsed_http.scheme == "https" else 8080)
+            http_secure = parsed_http.scheme == "https"
 
-            # Weaviate gRPC defaults (inside Docker network)
-            grpc_host = http_host
-            grpc_port = 50051
-            grpc_secure = False
+            # Parse gRPC URL
+            if grpc_url:
+                parsed_grpc = urlparse(grpc_url)
+                grpc_host = parsed_grpc.hostname or http_host
+                grpc_port = parsed_grpc.port or 50051
+                grpc_secure = parsed_grpc.scheme == "grpcs"
+            else:
+                grpc_host = http_host
+                grpc_port = 50051
+                grpc_secure = False
 
             self.client = weaviate.connect_to_custom(
                 http_host,
@@ -76,6 +86,7 @@ class Weaviate(VectorStoreBase):
                 grpc_secure,
                 headers=additional_headers,
                 skip_init_checks=True,
+                auth_credentials=auth_client_secret,
                 additional_config=AdditionalConfig(timeout=Timeout(init=2.0)),
             )
 
@@ -179,7 +190,7 @@ class Weaviate(VectorStoreBase):
                 batch.add_object(collection=self.collection_name, properties=data_object, uuid=object_id, vector=vector)
 
     def search(
-        self, query: str, vectors: List[float], limit: int = 5, filters: Optional[Dict] = None
+            self, query: str, vectors: List[float], limit: int = 5, filters: Optional[Dict] = None
     ) -> List[OutputData]:
         """
         Search for similar vectors.
