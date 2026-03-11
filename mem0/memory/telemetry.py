@@ -2,7 +2,6 @@ import logging
 import os
 import platform
 import sys
-
 from posthog import Posthog
 
 import mem0
@@ -55,7 +54,10 @@ class AnonymousTelemetry:
 client_telemetry = AnonymousTelemetry()
 
 
+# BUG: Avoids Mem0Migrations collection creation; it breaks RBAC.
 def capture_event(event_name, memory_instance, additional_data=None):
+    pass
+    """
     oss_telemetry = AnonymousTelemetry(
         vector_store=memory_instance._telemetry_vector_store
         if hasattr(memory_instance, "_telemetry_vector_store")
@@ -78,6 +80,7 @@ def capture_event(event_name, memory_instance, additional_data=None):
         event_data.update(additional_data)
 
     oss_telemetry.capture_event(event_name, event_data)
+    """
 
 
 def capture_client_event(event_name, instance, additional_data=None):
