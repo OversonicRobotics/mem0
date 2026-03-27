@@ -60,7 +60,7 @@ vector_stores = [
 llms = [
     "groq>=0.3.0",
     "together>=0.2.10",
-    "litellm>=1.74.0",
+    "litellm>=1.74.0,!=1.82.*",
     "openai>=1.90.0",
     "ollama>=0.1.0",
     "vertexai>=0.1.0",
@@ -108,41 +108,41 @@ only-include = ["mem0"]
 [tool.hatch.envs.dev_py_3_9]
 python = "3.9"
 features = [
-  "test",
-  "graph",
-  "vector_stores",
-  "llms",
-  "extras",
+    "test",
+    "graph",
+    "vector_stores",
+    "llms",
+    "extras",
 ]
 
 [tool.hatch.envs.dev_py_3_10]
 python = "3.10"
 features = [
-  "test",
-  "graph",
-  "vector_stores",
-  "llms",
-  "extras",
+    "test",
+    "graph",
+    "vector_stores",
+    "llms",
+    "extras",
 ]
 
 [tool.hatch.envs.dev_py_3_11]
 python = "3.11"
 features = [
-  "test",
-  "graph",
-  "vector_stores",
-  "llms",
-  "extras",
+    "test",
+    "graph",
+    "vector_stores",
+    "llms",
+    "extras",
 ]
 
 [tool.hatch.envs.dev_py_3_12]
 python = "3.12"
 features = [
-  "test",
-  "graph",
-  "vector_stores",
-  "llms",
-  "extras",
+    "test",
+    "graph",
+    "vector_stores",
+    "llms",
+    "extras",
 ]
 
 [tool.hatch.envs.default.scripts]
